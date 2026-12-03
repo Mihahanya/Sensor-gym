@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8e8e8">
+  <title>ggyymm</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="color-names.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <section id="page-menu">
+      <h1>Счет</h1>
+      <button class="button menu-start" id="start-settings">Начать</button>
+      <h1 class="menu-second-title">Память</h1>
+      <button class="button menu-start" id="start-memory-settings">Начать</button>
+      <div class="menu-actions">
+        <button class="button secondary" id="open-history">История</button>
+      </div>
+    </section>
+
+    <section id="page-config" hidden>
+      <button class="back-link" data-page="menu">← <span>Назад</span></button>
+      <div class="page-heading"><h1>Настройки</h1></div>
+      <div class="settings-layout">
+        <div class="panel">
+          <form id="settings-form">
+            <div class="form-grid">
+              <div class="control">
+                <label for="steps">Количество заданий</label>
+                <input id="steps" type="number" min="1" max="100" value="20" required>
+              </div>
+              <div class="control">
+                <label>Количество объектов</label>
+                <div class="range-pair">
+                  <input id="count-min" type="number" min="1" max="200" value="3" aria-label="Минимум объектов">
+                  <input id="count-max" type="number" min="1" max="200" value="12" aria-label="Максимум объектов">
+                </div>
+              </div>
+              <div class="control full">
+                <label for="colors">Цвета</label>
+                <select id="colors">
+                  <option value="bw">Черно-белая</option>
+                  <option value="random">Случайные</option>
+                  <option value="mono">Монохромные случайные</option>
+                </select>
+              </div>
+              <div class="control full">
+                <label for="shape">Объекты</label>
+                <select id="shape">
+                  <option value="circles">Круги</option>
+                  <option value="long">Длинные линии</option>
+                  <option value="random">Ломаные линии</option>
+                </select>
+              </div>
+              <div class="control full">
+                <label for="field-size">Размер поля <span class="hint" id="field-size-value">70%</span></label>
+                <input id="field-size" type="range" min="35" max="100" value="70">
+              </div>
+              <div class="control full">
+                <label for="object-size">Ширина объектов <span class="hint" id="object-size-value">12%</span></label>
+                <input id="object-size" type="range" min="2" max="40" value="12">
+              </div>
+              <div class="control full" id="stroke-control">
+                <label for="stroke">Толщина линии <span class="hint" id="stroke-value">1.2%</span></label>
+                <input id="stroke" type="range" min="2" max="50" value="12">
+              </div>
+              <div class="control full">
+                <label for="delay">Пауза, сек.</label>
+                <input id="delay" type="number" min="0.1" max="10" step="0.1" value="2" required>
+              </div>
+            </div>
+            <div class="settings-footer">
+              <small id="settings-note" role="status"></small>
+              <button class="button" type="submit">Начать</button>
+            </div>
+          </form>
+        </div>
+        <aside class="panel preview-panel">
+          <div class="panel-title"><h3>Предпросмотр</h3></div>
+          <div class="preview-stage" id="preview-stage"><div class="field" id="preview-field"><canvas id="preview-canvas"></canvas></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="page-training" hidden>
+      <div class="training-wrap">
+        <div class="training-top"><span id="task-counter">1 / 20</span></div>
+        <div class="training-main">
+          <div class="training-stage" id="training-stage"><div class="field" id="training-field"><canvas id="training-canvas"></canvas></div></div>
+          <div class="countdown" id="countdown" hidden><strong id="countdown-value">2.00</strong><span id="countdown-label">Следующее задание</span></div>
+        </div>
+        <div class="answer-panel">
+          <span class="answer-label" id="answer-label">Сколько объектов?</span>
+          <div class="answer-value" id="answer-value" aria-live="polite"></div>
+        </div>
+        <div class="training-bottom"><button class="finish-button" id="finish-training">Завершить</button></div>
+      </div>
+    </section>
+
+    <section id="page-results" hidden>
+      <button class="back-link" data-page="menu">← <span>В меню</span></button>
+      <div class="page-heading"><h1>Результат</h1></div>
+      <div class="results-summary" id="results-summary"></div>
+      <div class="panel chart-panel">
+        <div class="chart-head">
+          <div><h3>Время ответа</h3></div>
+          <div class="chart-legend"><span><i class="legend-dot"></i>Среднее</span><span><i class="legend-dot sd"></i>Отклонение</span></div>
+        </div>
+        <div class="chart" id="results-chart" aria-label="График среднего времени ответа"></div>
+        <table class="stats-table">
+          <thead><tr><th>Объектов</th><th>Среднее</th><th>Отклонение</th><th>Ошибки</th><th>Верно</th></tr></thead>
+          <tbody id="results-table"></tbody>
+        </table>
+      </div>
+      <div class="results-actions">
+        <button class="button secondary" id="results-history">История</button>
+        <button class="button" id="again">Еще раз</button>
+      </div>
+    </section>
+
+    <section id="page-memory-config" hidden>
+      <button class="back-link" data-page="menu">← <span>Назад</span></button>
+      <div class="page-heading"><h1>Память</h1></div>
+      <div class="settings-layout memory-settings-layout">
+        <div class="panel memory-settings-panel">
+          <form id="memory-settings-form">
+            <div class="form-grid">
+              <div class="control">
+                <label for="memory-steps">Количество шагов</label>
+                <input id="memory-steps" type="number" min="1" max="30" value="5" required>
+              </div>
+              <div class="control">
+                <label for="memory-fields">Полей на шаг</label>
+                <input id="memory-fields" type="number" min="1" max="6" value="2" required>
+              </div>
+              <div class="control">
+                <label for="memory-objects">Фигур на поле</label>
+                <input id="memory-objects" type="number" min="1" max="20" value="5" required>
+              </div>
+              <div class="control">
+                <label for="memory-palette">Палитра</label>
+                <select id="memory-palette">
+                  <option value="bw">Черно-белая</option>
+                  <option value="mono">Монохромная</option>
+                  <option value="random">Случайная</option>
+                </select>
+              </div>
+              <div class="control full">
+                <label>Ширина фигур, % поля</label>
+                <div class="range-pair">
+                  <input id="memory-width-min" type="number" min="15" max="70" value="15" aria-label="Минимальная ширина фигур">
+                  <input id="memory-width-max" type="number" min="15" max="70" value="70" aria-label="Максимальная ширина фигур">
+                </div>
+              </div>
+              <div class="control full">
+                <label>Высота фигур, % поля</label>
+                <div class="range-pair">
+                  <input id="memory-height-min" type="number" min="15" max="70" value="15" aria-label="Минимальная высота фигур">
+                  <input id="memory-height-max" type="number" min="15" max="70" value="70" aria-label="Максимальная высота фигур">
+                </div>
+              </div>
+            </div>
+            <div class="settings-footer">
+              <small id="memory-settings-note" role="status"></small>
+              <button class="button" type="submit">Начать</button>
+            </div>
+          </form>
+        </div>
+        <aside class="panel preview-panel memory-preview-panel">
+          <div class="panel-title"><h3>Предпросмотр</h3></div>
+          <div class="memory-board memory-preview-board" id="memory-preview-field"><canvas id="memory-preview-canvas"></canvas></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="page-memory" hidden>
+      <div class="training-top"><span id="memory-step-counter">Шаг 1 / 5</span><span>Запоминание</span></div>
+      <div class="memory-fields" id="memory-target-fields"></div>
+      <div class="memory-actions"><button class="button" id="memory-remember">Запомнил</button><button class="button secondary memory-finish">Завершить тренировку</button></div>
+    </section>
+
+    <section id="page-memory-editor" hidden>
+      <div class="training-top"><span id="editor-step-counter">Шаг 1 / 5</span><span>Восстановление</span></div>
+      <div class="editor-toolbar">
+        <div class="shape-tools" aria-label="Добавить фигуру">
+          <button type="button" class="button secondary shape-tool" data-shape="ellipse">Эллипс</button>
+          <button type="button" class="button secondary shape-tool" data-shape="rect">Прямоугольник</button>
+          <button type="button" class="button secondary shape-tool" data-shape="triangle">Треугольник</button>
+        </div>
+        <span id="editor-count">Выберите фигуру</span>
+      </div>
+      <div class="memory-fields editor-fields" id="memory-editor-fields"></div>
+      <div class="editor-controls panel">
+        <div>
+          <div class="editor-selection" id="editor-selection">Выберите фигуру или выберите тип и нажмите на поле</div>
+          <button type="button" class="button secondary remove-shape" id="remove-shape" disabled>Удалить выбранную</button>
+        </div>
+        <div class="color-editor">
+          <label for="color-model">Цветовая модель</label>
+          <select id="color-model">
+            <option value="rgb">RGB</option>
+            <option value="hsl">HSL</option>
+            <option value="hsv">HSV</option>
+          </select>
+          <div id="color-sliders" class="color-sliders"></div>
+          <div class="color-preview-row">
+            <span id="color-preview" class="color-swatch"></span>
+            <span id="color-name">Выберите фигуру</span>
+            <input id="editor-color" type="color" value="#777777" aria-label="Выбрать цвет">
+          </div>
+        </div>
+        <div class="shape-adjust">
+          <label for="shape-width">Ширина <span id="shape-width-value">30%</span></label>
+          <input id="shape-width" type="range" min="4" max="70" value="30">
+          <label for="shape-height">Высота <span id="shape-height-value">30%</span></label>
+          <input id="shape-height" type="range" min="4" max="70" value="30">
+          <label for="shape-rotation">Поворот <span id="shape-rotation-value">0°</span></label>
+          <input id="shape-rotation" type="range" min="0" max="359" value="0">
+        </div>
+      </div>
+      <div class="memory-actions">
+        <button class="button" id="memory-submit">Готово</button>
+        <button class="button secondary memory-finish">Завершить тренировку</button>
+      </div>
+    </section>
+
+    <section id="page-memory-review" hidden>
+      <div class="training-top"><span id="review-step-counter">Шаг 1 / 5</span><span>Сравнение</span></div>
+      <div class="review-fields" id="memory-review-fields"></div>
+      <div class="review-detail panel">
+        <h3 id="review-selected-title">Нажмите на фигуру в исходном поле</h3>
+        <div class="review-color-points">
+          <div><span class="color-swatch" id="review-original-swatch"></span><span id="review-original-name">Исходный цвет</span></div>
+          <div><span class="color-swatch" id="review-rebuilt-swatch"></span><span id="review-rebuilt-name">Ваш цвет</span></div>
+          <div><span class="color-swatch" id="review-background-original-swatch"></span><span id="review-background-original-name">Фон исходного поля</span></div>
+          <div><span class="color-swatch" id="review-background-rebuilt-swatch"></span><span id="review-background-rebuilt-name">Ваш фон</span></div>
+        </div>
+        <div id="review-step-stats" class="results-summary"></div>
+      </div>
+      <div class="memory-actions"><button class="button" id="memory-next-step">Следующий шаг</button><button class="button secondary memory-finish">Завершить тренировку</button></div>
+    </section>
+
+    <section id="page-memory-results" hidden>
+      <button class="back-link" data-page="menu">← <span>В меню</span></button>
+      <div class="page-heading"><h1>Итог тренировки</h1></div>
+      <div id="memory-total-stats" class="results-summary"></div>
+      <div class="panel">
+        <h3>Результаты по шагам</h3>
+        <table class="stats-table">
+          <thead><tr><th>Шаг</th><th>Запоминание</th><th>Восстановление</th><th>Цвет</th><th>Композиция</th></tr></thead>
+          <tbody id="memory-results-table"></tbody>
+        </table>
+      </div>
+      <div class="results-actions">
+        <button class="button" id="memory-again">Еще раз</button>
+        <button class="button secondary" data-page="menu">В меню</button>
+      </div>
+    </section>
+
+    <section id="page-history" hidden>
+      <button class="back-link" data-page="menu">← <span>В меню</span></button>
+      <div class="page-heading"><h1>История</h1></div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
